@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Companies — WorkBridge PH</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/public.css">
+</head>
+<body>
+  <header class="public-nav">
+    <div class="public-nav-inner">
+      <a href="index.html" class="public-nav-brand">WorkBridge PH</a>
+      <ul class="public-nav-links">
+        <li><a href="jobs.html">Jobs</a></li>
+        <li><a href="companies.html">Companies</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="auth/login.html" class="btn btn-primary">Log in</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container page-transition py-4">
+    <h1 class="mb-4">Companies</h1>
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-md-8"><input type="text" id="search-company" class="form-input" placeholder="Search companies"></div>
+          <div class="col-md-4">
+            <select id="filter-verified" class="form-select">
+              <option value="">All</option>
+              <option value="verified">Verified only</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="companies-list" class="jobs-grid"></div>
+  </main>
+
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="module">
+    import { getCompanies } from './assets/js/store.js';
+    import { getJobs } from './assets/js/store.js';
+
+    const companies = getCompanies();
+    const jobs = getJobs();
+
+    function render() {
+      const q = (document.getElementById('search-company').value || '').toLowerCase();
+      const verifiedOnly = document.getElementById('filter-verified').value === 'verified';
+      let list = companies.filter(c =>
+        (!q || c.name.toLowerCase().includes(q) || c.industry.toLowerCase().includes(q)) &&
+        (!verifiedOnly || c.verifiedStatus === 'Verified')
+      );
+      const grid = document.getElementById('companies-list');
+      const jobCount = (id) => jobs.filter(j => j.companyId === id && j.status === 'Active').length;
+      grid.innerHTML = list.map(c => `
+        <a href="company-detail.html?id=${c.id}" class="job-card card-lift text-decoration-none text-dark">
+          <h3 class="job-card-title">${c.name}</h3>
+          <span class="badge badge-${c.verifiedStatus === 'Verified' ? 'verified' : 'pending'} mb-2">${c.verifiedStatus}</span>
+          <p class="job-card-company mb-1">${c.industry} · ${c.size} employees</p>
+          <p class="text-muted small mb-0"><i class="bi bi-geo-alt"></i> ${c.location} · ${jobCount(c.id)} open jobs</p>
+        </a>
+      `).join('');
+    }
+
+    document.getElementById('search-company').addEventListener('input', render);
+    document.getElementById('filter-verified').addEventListener('change', render);
+    render();
+  </script>
+</body>
+</html>

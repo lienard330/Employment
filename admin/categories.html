@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categories — WorkBridge PH</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/seeker.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body class="wb-loading">
+  <div id="app-layout" class="app-layout">
+    <main class="app-main">
+      <div class="app-content">
+        <h1 class="mb-4">Categories</h1>
+        <div class="card mb-4">
+          <div class="card-body">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-4">
+                <label class="form-label">New category</label>
+                <input type="text" id="new-cat" class="form-input" placeholder="Category name">
+              </div>
+              <div class="col-md-2">
+                <button id="add-cat" class="btn btn-primary w-100">Add</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Name</th><th>Slug</th><th>Count</th><th>Actions</th></tr></thead>
+              <tbody id="cats-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="../assets/js/app.js"></script>
+  <script type="module">
+    import { renderLayout } from '../assets/js/layout.js';
+    import { getCategories, setCategories } from '../assets/js/store.js';
+    import { toastSuccess } from '../assets/js/ui.toast.js';
+
+    renderLayout('admin', 'Categories');
+
+    function render() {
+      const cats = getCategories();
+      document.getElementById('cats-tbody').innerHTML = cats.map(c =>
+        '<tr><td>' + c.name + '</td><td>' + c.slug + '</td><td>' + (c.count || 0) + '</td><td><button class="btn btn-ghost btn-sm delete-cat" data-id="' + c.id + '">Delete</button></td></tr>'
+      ).join('');
+      document.querySelectorAll('.delete-cat').forEach(b => {
+        b.onclick = () => {
+          const cats = getCategories().filter(x => x.id !== b.dataset.id);
+          setCategories(cats);
+          toastSuccess('Deleted');
+          render();
+        };
+      });
+    }
+
+    document.getElementById('add-cat').onclick = () => {
+      const name = document.getElementById('new-cat').value.trim();
+      if (!name) return;
+      const cats = getCategories();
+      cats.push({ id: 'cat' + Date.now(), name, slug: name.toLowerCase().replace(/\s/g, '-'), count: 0 });
+      setCategories(cats);
+      document.getElementById('new-cat').value = '';
+      toastSuccess('Added');
+      render();
+    };
+    render();
+  </script>
+</body>
+</html>

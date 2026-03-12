@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Detail — WorkBridge PH</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/seeker.css">
+</head>
+<body class="wb-loading">
+  <div id="app-layout" class="app-layout">
+    <main class="app-main">
+      <div class="app-content">
+        <a href="users.html" class="btn btn-ghost btn-sm mb-3">Back</a>
+        <div id="user-detail" class="card"></div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="../assets/js/app.js"></script>
+  <script type="module">
+    import { renderLayout } from '../assets/js/layout.js';
+    import { getSeekers } from '../assets/js/store.js';
+    import { getCompanies } from '../assets/js/store.js';
+    import { getQueryParams } from '../assets/js/router.js';
+    import { toastSuccess } from '../assets/js/ui.toast.js';
+
+    renderLayout('admin', 'User Detail');
+    const params = getQueryParams();
+    let u = null;
+    if (params.role === 'seeker') u = getSeekers().find(s => s.id === params.id);
+    else u = getCompanies().find(c => c.id === params.id);
+    const el = document.getElementById('user-detail');
+    if (!u) el.innerHTML = '<div class="card-body"><p>Not found.</p></div>';
+    else el.innerHTML = '<div class="card-body"><h2>' + u.name + '</h2><p>' + (u.email || u.contacts?.email || '-') + '</p><button id="suspend" class="btn btn-danger">Suspend (simulated)</button></div>';
+    document.getElementById('suspend')?.addEventListener('click', () => toastSuccess('User suspended (simulated)'));
+  </script>
+</body>
+</html>
